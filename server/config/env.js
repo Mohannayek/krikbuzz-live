@@ -19,7 +19,7 @@ const env = {
   adminName: process.env.ADMIN_NAME || 'Match Admin',
   geminiApiKey: (process.env.GEMINI_API_KEY || '').trim(),
   geminiModel: (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim(),
-  geminiAskModel: (process.env.GEMINI_ASK_MODEL || 'gemini-4-hydrogen').trim(),
+  geminiAskModel: (process.env.GEMINI_ASK_MODEL || 'gemini-3.5-flash-lite').trim(),
   simulatorAutoStart: process.env.SIMULATOR_AUTO_START !== 'false',
   simulatorIntervalMs: Math.max(1000, Number(process.env.SIMULATOR_INTERVAL_MS) || 3000),
   demoMatchId: (process.env.DEMO_MATCH_ID || 'demo').trim(),

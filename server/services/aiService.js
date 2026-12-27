@@ -92,7 +92,7 @@ async function generateBallCommentary(ball) {
   ].join('\n');
 
   try {
-    const text = await callGemini(prompt, { model: env.geminiModel, timeoutMs: 6500 });
+    const text = await callGemini(prompt, { model: env.geminiModel, timeoutMs: 9000 });
     if (text) {
       return { text: text.replace(/^["']|["']$/g, '').split('\n')[0].trim(), source: 'gemini' };
     }
