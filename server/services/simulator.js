@@ -249,7 +249,10 @@ async function generateNextBall(matchId) {
     const batterName = match.striker.name;
     const nonStrikerName = match.nonStriker.name;
     const bowlerName = match.currentBowler.name;
-    const seq = match.lastSeq + 1;
+    // Self-heal seq in case a previous process crashed between Ball.create and match.save
+    // or another instance briefly wrote to the same database.
+    const latestBall = await Ball.findOne({ matchId }).sort({ seq: -1 }).select('seq').lean();
+    const seq = Math.max(match.lastSeq || 0, latestBall?.seq || 0) + 1;
     const ballInnings = match.innings;
     const ballRound = match.round;
 
@@ -323,12 +326,26 @@ async function generateNextBall(matchId) {
 
     const baseCommentary = buildFallbackCommentary(tempBallObj);
 
-    const ballDoc = await Ball.create({
-      ...tempBallObj,
-      commentary: baseCommentary,
-      aiCommentary: null,
-      aiCommentarySource: 'pending',
-    });
+    let ballDoc;
+    try {
+      ballDoc = await Ball.create({
+        ...tempBallObj,
+        commentary: baseCommentary,
+        aiCommentary: null,
+        aiCommentarySource: 'pending',
+      });
+    } catch (createErr) {
+      if (createErr && createErr.code === 11000) {
+        // Another instance inserted this seq concurrently; advance match.lastSeq so next tick recovers
+        const maxBall = await Ball.findOne({ matchId }).sort({ seq: -1 }).select('seq').lean();
+        if (maxBall && maxBall.seq > match.lastSeq) {
+          await Match.updateOne({ _id: match._id }, { $set: { lastSeq: maxBall.seq } });
+        }
+        console.warn(`[Simulator:${matchId}] Concurrent seq conflict at #${seq}; resynced to #${maxBall?.seq ?? match.lastSeq}.`);
+        return null;
+      }
+      throw createErr;
+    }
 
     // Advance batting/bowling rotation on match
     if (outcome.isWicket) {

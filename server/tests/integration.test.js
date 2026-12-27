@@ -9,6 +9,12 @@
  * - Chat: persistence, 5 msgs / 10s rate limit (HTTP 429), abusive moderation (HTTP 422)
  * - Ask the Match: MongoDB-grounded factual answers & explicit insufficient-data response
  */
+// Always isolate automated tests from production .env MongoDB Atlas
+process.env.MONGODB_URI = '';
+process.env.ALLOW_MEMORY_DB = 'true';
+process.env.NODE_ENV = 'test';
+process.env.GEMINI_API_KEY = '';
+
 const assert = require('assert');
 const { WebSocket } = require('ws');
 const { startServer } = require('../index');
@@ -313,7 +319,7 @@ async function runTests() {
     });
     assert.strictEqual(askScore.status, 200);
     assert.strictEqual(askScore.data.sufficientData, true);
-    assert.ok(askScore.data.answer.includes(`${currentMatch.runs}`));
+    assert.ok(askScore.data.answer.includes(`${extraBallRes.data.match.runs}`));
 
     const askUnknown = await req(baseUrl, '/api/matches/demo/ask', {
       method: 'POST',
