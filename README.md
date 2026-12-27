@@ -148,6 +148,21 @@ FINAL PRODUCTION VERIFICATION: 8 passed, 0 failed.
 
 ---
 
+## Test Logins & AI Usage Log
+
+### Test Logins
+- **Fan account (live & local):** Create any account instantly via `/signup` or `POST /api/auth/signup` (e.g., `demo.fan@example.com`).
+- **Admin account:** Configured securely via `ADMIN_EMAIL` / `ADMIN_PASSWORD` environment variables on Render (no weak hardcoded password is seeded in production). For local development only (`NODE_ENV !== production`), the defaults in `.env.example` are `admin@krikbuzz.live` / `AdminPassword123!`.
+
+### AI Usage Log
+- **In-app AI (`@google/genai`, `gemini-3.5-flash-lite`):**
+  - Asynchronous one-line ball-by-ball commentary (non-blocking; falls back to rule-based templates if unavailable).
+  - Live chat moderation (returns HTTP `422` for hate speech/harassment/profanity; paired with deterministic local regex guard).
+  - **Ask the Match** Q&A grounded strictly in MongoDB match JSON (returns explicit `sufficientData: false` for out-of-scope queries; falls back to deterministic MongoDB stats engine if unavailable).
+- **Development assistance:** Built with **Antigravity** (AI coding assistant) for scaffolding, debugging (`E11000` simulator self-heal, `cross-env` deploy fix, `gemini-4-hydrogen` latency switch to `gemini-3.5-flash-lite`, over-lock UI fix), automated test scripts, Chrome QA checks, and documentation drafts. All code, API contracts, security checks, and live production endpoints were tested and verified.
+
+---
+
 ## Deployment (Render / Docker)
 
 The repository includes both [render.yaml](render.yaml) (Node runtime blueprint) and [Dockerfile](Dockerfile) (multi-stage `node:22-alpine` build with `npm ci --omit=dev`).
